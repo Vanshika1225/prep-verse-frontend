@@ -94,7 +94,7 @@ export const router = createBrowserRouter([
             element: <JobOpenings />,
           },
           {
-            path: "/notes-and-docs",
+            path: "/notes",
             element: <NotesAndDocs />,
           },
           {
