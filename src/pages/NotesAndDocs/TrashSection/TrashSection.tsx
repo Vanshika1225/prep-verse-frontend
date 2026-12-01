@@ -26,10 +26,11 @@ import {
   restoreIconButtonSTyle,
   sectionCardSx,
   trashChipStyle,
-  trashHaveNoData,
   twoRowScrollContainerSx,
 } from "../notesDocs.styles";
 import type { TrashSectionProps } from "../notesDocs.types";
+
+import NoDataFound from "@/components/NoDataFound/NoDataFound";
 
 const TrashSection = ({
   items,
@@ -110,14 +111,7 @@ const TrashSection = ({
           </Grid>
         </Box>
       ) : items.length === 0 ? (
-        <Box sx={trashHaveNoData}>
-          <Typography
-            variant="body2"
-            sx={{ color: theme.palette.black.secondary }}
-          >
-            Trash is empty. No deleted files or notes.
-          </Typography>
-        </Box>
+        <NoDataFound message="Trash is empty. No deleted files or notes." />
       ) : (
         <Box sx={twoRowScrollContainerSx}>
           <Grid container spacing={2}>

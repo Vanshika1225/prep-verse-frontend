@@ -46,6 +46,8 @@ import type {
   NotesItem,
 } from "../notesDocs.types";
 
+import NoDataFound from "@/components/NoDataFound/NoDataFound";
+
 const MyFilesSection = ({
   folders,
   isFoldersLoading,
@@ -341,23 +343,7 @@ const MyFilesSection = ({
           </Grid>
         </Box>
       ) : folderItems.length === 0 ? (
-        <Box
-          sx={{
-            p: 4,
-            textAlign: "center",
-            borderRadius: "14px",
-            backgroundColor: theme.palette.primary.main100,
-            border: `1px dashed ${theme.palette.primary.main200}`,
-          }}
-        >
-          <Typography
-            variant="body-medium"
-            sx={{ color: theme.palette.black.secondary }}
-          >
-            Is folder me abhi koi files ya notes nahi hain. Upar "+ New" button
-            se file ya note add karein.
-          </Typography>
-        </Box>
+        <NoDataFound message='This folder has no files or notes yet. Use the "+ New" button above to add one.' />
       ) : (
         <Box
           sx={{ ...twoRowScrollContainerSx, maxHeight: 300 }}

@@ -25,6 +25,8 @@ import {
 } from "../notesDocs.styles";
 import type { ResourcesSectionProps } from "../notesDocs.types";
 
+import NoDataFound from "@/components/NoDataFound/NoDataFound";
+
 export const ResourcesSection = ({
   resources,
   isLoading,
@@ -74,7 +76,11 @@ export const ResourcesSection = ({
                   </Box>
                 </Grid>
               ))
-            : resources.map((res) => (
+            : resources.length === 0 ? (
+              <Grid size={12}>
+                <NoDataFound message="No curated resources are available right now." />
+              </Grid>
+            ) : resources.map((res) => (
                 <Grid key={res._id} size={{ xs: 12, sm: 6, md: 3 }}>
                   <Box
                     sx={{

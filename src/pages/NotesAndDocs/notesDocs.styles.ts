@@ -317,14 +317,6 @@ export const trashChipStyle = (theme: any) => ({
   borderRadius: "6px",
 });
 
-export const trashHaveNoData = (theme: any) => ({
-  p: 4,
-  textAlign: "center",
-  borderRadius: "12px",
-  backgroundColor: theme.palette.primary.main200,
-  border: `1px dashed ${theme.palette.border.main}`,
-});
-
 export const restoreIconButtonSTyle = (theme: any) => ({
   backgroundColor: theme.palette.primary.main100,
   color: theme.palette.success.main,
