@@ -225,7 +225,10 @@ export const QuickStatsWidget = ({
         }}
       >
         {stats.map((s) => (
-          <Box key={s.label} sx={statMiniTileSx(s.color)}>
+          <Box
+            key={s.label}
+            sx={statMiniTileSx(s.color ?? theme.palette.background.paper)}
+          >
             <Box sx={commonStyle}>
               {s.icon}
               {isLoading ? (
