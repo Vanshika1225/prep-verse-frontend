@@ -12,6 +12,7 @@ import { profileApi } from "@/services/profileApi";
 import { randomPracticeApi } from "@/services/randomPracticeApi";
 import { roadmapApi } from "@/services/roadmapApi";
 import { studyPlannerApi } from "@/services/studyPlannerApi";
+import { notesDocsApi } from "@/services/notesDocsApi";
 
 export const store = configureStore({
   reducer: {
@@ -28,6 +29,7 @@ export const store = configureStore({
     [jobTrackerApi.reducerPath]: jobTrackerApi.reducer,
     [dashboardApi.reducerPath]: dashboardApi.reducer,
     [profileApi.reducerPath]: profileApi.reducer,
+    [notesDocsApi.reducerPath]: notesDocsApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().concat(
@@ -41,6 +43,7 @@ export const store = configureStore({
       jobTrackerApi.middleware,
       dashboardApi.middleware,
       profileApi.middleware,
+      notesDocsApi.middleware,
     ),
 });
 
