@@ -150,10 +150,26 @@ export const leftSectionStyles = (theme: Theme) => ({
 
   generateButton: {
     alignSelf: "center",
-    minWidth: 190,
-    height: 44,
-    borderRadius: "8px",
-    fontWeight: 500,
+    justifySelf: { lg: "end", md: "stretch", xs: "stretch" },
+    gridColumn: { lg: "auto", md: "1 / -1", xs: "auto" },
+    minWidth: { lg: 210, md: 0, xs: 0 },
+    width: { lg: "auto", md: "100%", xs: "100%" },
+    height: 48,
+    borderRadius: "10px",
+    fontWeight: 700,
+    textTransform: "none",
+    boxShadow: `0 5px 14px ${theme.palette.primary.main300}`,
+    transition: "all 160ms ease",
+
+    "&:hover": {
+      boxShadow: `0 7px 18px ${theme.palette.primary.main300}`,
+      transform: "translateY(-1px)",
+    },
+
+    "&:focus-visible": {
+      outline: `3px solid ${theme.palette.primary.main300}`,
+      outlineOffset: 3,
+    },
   },
 
   setHeader: {
