@@ -155,12 +155,18 @@ export const styles = create({
 
   plannerForm: {
     display: "grid",
-    gridTemplateColumns: "1fr 1fr",
+    gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
     gap: 1.5,
     mt: 2,
+    minWidth: 0,
   },
 
-  durationRow: { gridColumn: "1 / -1", display: "flex", gap: 1 },
+  durationRow: {
+    gridColumn: "1 / -1",
+    display: "flex",
+    flexWrap: "wrap",
+    gap: 1,
+  },
 
   contestRow: { display: "flex", alignItems: "center", gap: 1.5, py: 1.2 },
 

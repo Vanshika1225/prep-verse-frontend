@@ -614,7 +614,7 @@ const UpcomingContests = () => {
         contests.map((c) => (
           <Box key={c._id} sx={styles.contestRow}>
             <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Typography variant="body1-bold" noWrap>
+              <Typography variant="body1-bold">
                 {c.name}
               </Typography>
 

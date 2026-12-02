@@ -28,8 +28,15 @@ const SelectComponent = ({
       displayEmpty
       sx={{
         width: { md: minWidth, xs: "100%" },
+        maxWidth: "100%",
+        minWidth: 0,
         bgcolor: "white",
         borderRadius: "8px",
+        "& .MuiSelect-select": {
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+          whiteSpace: "nowrap",
+        },
       }}
       MenuProps={{
         slotProps: {
@@ -37,7 +44,8 @@ const SelectComponent = ({
             sx: {
               maxHeight: 300,
               overflowY: "auto",
-              width: { md: width, cs: "100%" },
+              width: { md: width, xs: "calc(100vw - 32px)" },
+              maxWidth: "100%",
             },
           },
         },
@@ -52,7 +60,15 @@ const SelectComponent = ({
       )}
     >
       {options.map((option) => (
-        <MenuItem key={option.value} value={option.value}>
+        <MenuItem
+          key={option.value}
+          value={option.value}
+          sx={{
+            whiteSpace: "normal",
+            overflowWrap: "anywhere",
+            lineHeight: 1.4,
+          }}
+        >
           {option.label}
         </MenuItem>
       ))}

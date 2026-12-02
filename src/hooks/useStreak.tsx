@@ -1,7 +1,14 @@
 import { useGetStreakQuery } from "@/services/DashboardApi";
 
 export const useStreak = () => {
-  const { data, isLoading, isFetching, isError, refetch } = useGetStreakQuery();
+  const { data, isLoading, isFetching, isError, refetch } = useGetStreakQuery(
+    undefined,
+    {
+      pollingInterval: 30_000,
+      refetchOnFocus: true,
+      refetchOnReconnect: true,
+    },
+  );
   const streak = data?.data;
 
   return {

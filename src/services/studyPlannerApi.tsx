@@ -8,6 +8,7 @@ import {
 
 import { logout as logoutAction } from "@/redux/slices/authSlice";
 import { getAccessToken, setAccessToken, clearAuth } from "@/utils/authMethods";
+import { dashboardApi } from "@/services/DashboardApi";
 import {
   onMutationStartedDefault,
   onQueryStartedDefault,
@@ -262,6 +263,11 @@ export const studyPlannerApi = createApi({
         body: { ids, status },
       }),
       invalidatesTags: ["studyTasks", "studyPlannerStats", "studyPlans"],
+      onQueryStarted: async (arg, lifecycleApi) => {
+        await onMutationStartedDefault(arg, lifecycleApi);
+        await lifecycleApi.queryFulfilled;
+        lifecycleApi.dispatch(dashboardApi.util.invalidateTags(["Streak"]));
+      },
     }),
   }),
 });

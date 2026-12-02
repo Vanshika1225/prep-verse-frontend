@@ -70,6 +70,7 @@ const baseQueryWithReauth: BaseQueryFn<
 export const dashboardApi = createApi({
   reducerPath: "dashboardApi",
   baseQuery: baseQueryWithReauth,
+  tagTypes: ["Streak"],
 
   endpoints: (builder) => ({
     getDashboardSummary: builder.query<ApiResponse<DashboardSummary>, void>({
@@ -96,6 +97,7 @@ export const dashboardApi = createApi({
 
     getStreak: builder.query<ApiResponse<StreakData>, void>({
       query: () => ({ url: "/api/users/streak", method: "GET" }),
+      providesTags: ["Streak"],
       onQueryStarted: onQueryStartedDefault,
     }),
   }),
