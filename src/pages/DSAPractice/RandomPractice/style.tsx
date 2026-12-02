@@ -300,6 +300,11 @@ export const rightSectionStyles = (theme: Theme) => ({
     mt: 2,
     width: "100%",
     flexDirection: { xs: "column", sm: "row" },
+    "& > *": {
+      flex: { xs: "0 1 auto", sm: "1 1 0" },
+      width: "100%",
+      minWidth: 0,
+    },
   },
 
   progressBody: {
