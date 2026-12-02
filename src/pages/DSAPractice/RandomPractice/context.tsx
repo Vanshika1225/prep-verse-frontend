@@ -125,7 +125,7 @@ export const RandomPracticeProvider = ({
 
       setProblems(response.data?.problems ?? []);
     } catch {
-      setProblems([]);
+      // The query lifecycle reports the error; keep the last successful set.
     } finally {
       setHasGenerated(true);
     }

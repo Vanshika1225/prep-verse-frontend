@@ -54,6 +54,19 @@ export interface RecentActivityResponse {
 const rawBaseQuery = fetchBaseQuery({
   baseUrl: apiUrl,
   credentials: "include",
+  paramsSerializer: (params) => {
+    const searchParams = new URLSearchParams();
+
+    Object.entries(params).forEach(([key, value]) => {
+      if (Array.isArray(value)) {
+        value.forEach((item) => searchParams.append(key, String(item)));
+      } else if (value !== undefined && value !== null) {
+        searchParams.append(key, String(value));
+      }
+    });
+
+    return searchParams.toString();
+  },
 
   prepareHeaders: (headers) => {
     const token = getAccessToken();
@@ -115,6 +128,7 @@ export const randomPracticeApi = createApi({
         method: "GET",
         params,
       }),
+      onQueryStarted: onQueryStartedDefault,
     }),
     getRandomPracticeRecentActivity: builder.query<
       RecentActivityResponse,
