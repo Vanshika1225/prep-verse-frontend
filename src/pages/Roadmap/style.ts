@@ -7,7 +7,7 @@ export const moreOptionSTyle = {
   top: -9999,
   left: -9999,
   display: "flex",
-  gap: "10px",
+  gap: 1.2,
   whiteSpace: "nowrap",
 };
 

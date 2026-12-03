@@ -30,6 +30,7 @@ import {
 import type {
   CreateRoadmapPayload,
   Milestone,
+  RecommendedRoadmap,
   RoadmapItem,
 } from "../Roadmap/type";
 
@@ -44,7 +45,6 @@ import UpcomingMilestonesWidget from "./UpcommingMilestones/UpcommingMilestones"
 import {
   allButton,
   cancelButton,
-  commonPadding,
   containerRefStyle,
   createRoadmapButton,
   deleteButtonStyle,
@@ -104,10 +104,16 @@ const Roadmap = () => {
     useGetRoadmapsQuery();
   const { data: overallProgressData, isLoading: isOverallProgressLoading } =
     useGetOverallProgressQuery();
-  const { data: recommendedData, isLoading: isRecommendedLoading } =
-    useGetRecommendedRoadmapsQuery();
-  const { data: upcomingData, isLoading: isUpcomingLoading } =
-    useGetUpcomingMilestonesQuery();
+  const {
+    data: recommendedData,
+    isLoading: isRecommendedLoading,
+    isError: isRecommendedError,
+  } = useGetRecommendedRoadmapsQuery();
+  const {
+    data: upcomingData,
+    isLoading: isUpcomingLoading,
+    isError: isUpcomingError,
+  } = useGetUpcomingMilestonesQuery();
   const [createRoadmapMutation, { isLoading: isCreating }] =
     useCreateRoadmapMutation();
   const [updateMilestoneMutation, { isLoading: isUpdatingMilestone }] =
@@ -135,8 +141,10 @@ const Roadmap = () => {
     return Array.from(new Set(categories));
   }, [rawRoadmaps]);
 
+  const hasCategoryOverflow = allCategories.length > visibleCount;
   const orderedCategories = useMemo(() => {
     if (
+      hasCategoryOverflow &&
       activeCategory &&
       activeCategory !== "All" &&
       allCategories.includes(activeCategory)
@@ -147,7 +155,7 @@ const Roadmap = () => {
       ];
     }
     return allCategories;
-  }, [allCategories, activeCategory]);
+  }, [allCategories, activeCategory, hasCategoryOverflow]);
 
   const calculateVisible = useCallback(() => {
     if (!containerRef.current || !measureRef.current) return;
@@ -288,6 +296,17 @@ const Roadmap = () => {
     }
   };
 
+  const handleSelectRecommendedRoadmap = (
+    roadmap: RecommendedRoadmap,
+  ) => {
+    if (roadmap._id) {
+      setStartRoadmapModalOpen(true);
+      return;
+    }
+
+    setCreateModalOpen(true);
+  };
+
   const handleQuickUpdateMilestone = () => {
     const inProgressRoadmap = rawRoadmaps.find(
       (r) => r.status === "In Progress",
@@ -332,15 +351,28 @@ const Roadmap = () => {
       }}
     >
       <Box ref={measureRef} aria-hidden="true" sx={moreOptionSTyle}>
-        <Button size="small" sx={commonPadding}>
+        <Button
+          size="small"
+          sx={allButton(activeCategory === "All", theme)}
+        >
           All
         </Button>
         {orderedCategories.map((cat) => (
-          <Button key={cat} size="small" sx={commonPadding}>
+          <Button
+            key={cat}
+            size="small"
+            sx={allButton(activeCategory === cat, theme)}
+          >
             {cat}
           </Button>
         ))}
-        <Button size="small" sx={commonPadding}>
+        <Button
+          size="small"
+          endIcon={
+            <ExpandMoreRoundedIcon sx={{ fontSize: "16px !important" }} />
+          }
+          sx={moreButtonStyle(theme)}
+        >
           More
         </Button>
       </Box>
@@ -519,8 +551,9 @@ const Roadmap = () => {
           />
           <Recommendation
             {...(recommendedData?.data ? { items: recommendedData.data } : {})}
-            onSelectRoadmap={() => setCreateModalOpen(true)}
+            onSelectRoadmap={handleSelectRecommendedRoadmap}
             isLoading={isRecommendedLoading}
+            isError={isRecommendedError}
           />
           <UpcomingMilestonesWidget
             {...(upcomingData?.data ? { milestones: upcomingData.data } : {})}
@@ -542,6 +575,7 @@ const Roadmap = () => {
               }
             }}
             isLoading={isUpcomingLoading}
+            isError={isUpcomingError}
           />
           <QuickActionsWidget
             onCreateRoadmap={() => setCreateModalOpen(true)}

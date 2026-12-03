@@ -15,6 +15,7 @@ import NoDataFound from "@/components/NoDataFound/NoDataFound";
 interface UpcomingMilestonesWidgetProps {
   milestones?: UpcomingMilestone[];
   isLoading?: boolean;
+  isError?: boolean;
   onViewAll?: () => void;
   onMilestoneSelect?: (milestone: UpcomingMilestone) => void;
 }
@@ -35,6 +36,7 @@ const parseDateParts = (dueDateStr: string) => {
 const UpcomingMilestonesWidget = ({
   milestones = [],
   isLoading = false,
+  isError = false,
   onMilestoneSelect,
 }: UpcomingMilestonesWidgetProps) => {
   const theme = useTheme();
@@ -85,6 +87,15 @@ const UpcomingMilestonesWidget = ({
               </Box>
             </Box>
           ))
+        ) : isError ? (
+          <Box
+            sx={{
+              ...noDataFoundBox,
+              minHeight: 180,
+            }}
+          >
+            <NoDataFound message="Unable to load upcoming milestones." />
+          </Box>
         ) : displayItems.length === 0 ? (
           <Box
             sx={{

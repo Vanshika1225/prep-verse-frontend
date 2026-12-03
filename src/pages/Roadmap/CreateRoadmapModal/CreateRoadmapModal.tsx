@@ -353,7 +353,10 @@ const CreateRoadmapModal = ({
                   description: e.target.value,
                 }))
               }
-              style={{ ...textAreaStyle }}
+              style={{
+                ...textAreaStyle,
+                padding: "12px",
+              }}
             />
 
             <Box
@@ -496,7 +499,7 @@ const CreateRoadmapModal = ({
               <ScheduleRoundedIcon sx={{ fontSize: 21 }} />
             </Box>
 
-            <Box sx={{ ...flexColumn,flex: 1 }}>
+            <Box sx={{ ...flexColumn, flex: 1 }}>
               <Typography
                 variant="body1-bold"
                 sx={{
@@ -596,7 +599,7 @@ const CreateRoadmapModal = ({
           </Box>
         </Box>
 
-        <Box sx={{p:1}}>
+        <Box sx={{ p: 1 }}>
           <Box sx={learningMileStoneStyle}>
             <Box>
               <Typography sx={sectionTitleSx}>

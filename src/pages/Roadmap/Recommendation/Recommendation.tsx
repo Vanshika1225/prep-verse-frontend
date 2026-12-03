@@ -22,6 +22,7 @@ import NoDataFound from "@/components/NoDataFound/NoDataFound";
 interface RecommendedWidgetProps {
   items?: RecommendedRoadmap[];
   isLoading?: boolean;
+  isError?: boolean;
   onViewAll?: () => void;
   onSelectRoadmap?: (roadmap: RecommendedRoadmap) => void;
 }
@@ -29,6 +30,7 @@ interface RecommendedWidgetProps {
 const Recommendation = ({
   items = [],
   isLoading = false,
+  isError = false,
   onViewAll,
   onSelectRoadmap,
 }: RecommendedWidgetProps) => {
@@ -106,6 +108,10 @@ const Recommendation = ({
               </Box>
             </Box>
           ))
+        ) : isError ? (
+          <Box sx={{ ...noDataFoundBox, minHeight: 180 }}>
+            <NoDataFound message="Unable to load recommended roadmaps." />
+          </Box>
         ) : displayItems.length === 0 ? (
           <Box sx={{ ...noDataFoundBox, minHeight: 180 }}>
             <NoDataFound message="No recommended roadmaps found." />

@@ -112,7 +112,12 @@ export const roadmapApi = createApi({
         method: "POST",
         body,
       }),
-      invalidatesTags: ["Roadmaps", "OverallProgress", "Upcoming"],
+      invalidatesTags: [
+        "Roadmaps",
+        "OverallProgress",
+        "Recommended",
+        "Upcoming",
+      ],
       onQueryStarted: onMutationStartedDefault,
     }),
 
@@ -154,7 +159,12 @@ export const roadmapApi = createApi({
         url: `/api/roadmap/${id}/start`,
         method: "POST",
       }),
-      invalidatesTags: ["Roadmaps", "OverallProgress", "Upcoming"],
+      invalidatesTags: [
+        "Roadmaps",
+        "OverallProgress",
+        "Recommended",
+        "Upcoming",
+      ],
       onQueryStarted: onMutationStartedDefault,
     }),
 
@@ -167,7 +177,12 @@ export const roadmapApi = createApi({
         method: "POST",
         body,
       }),
-      invalidatesTags: ["Roadmaps", "OverallProgress", "Upcoming"],
+      invalidatesTags: [
+        "Roadmaps",
+        "OverallProgress",
+        "Recommended",
+        "Upcoming",
+      ],
       onQueryStarted: onMutationStartedDefault,
     }),
 
@@ -176,7 +191,12 @@ export const roadmapApi = createApi({
         url: `/api/roadmap/${id}/delete`,
         method: "POST",
       }),
-      invalidatesTags: ["Roadmaps", "OverallProgress", "Upcoming"],
+      invalidatesTags: [
+        "Roadmaps",
+        "OverallProgress",
+        "Recommended",
+        "Upcoming",
+      ],
       onQueryStarted: onMutationStartedDefault,
     }),
   }),
