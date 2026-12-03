@@ -107,12 +107,11 @@ export const ratingCardStyle = {
   borderRadius: "8px",
   p: "12px 14px",
   display: "grid",
-  gridTemplateColumns: {
-    sm: "1fr",
-    md: "30px minmax(0, 1fr)",
-  },
+  gridTemplateColumns: "30px minmax(0, 1fr)",
+  gridTemplateRows: "30px auto",
   columnGap: "10px",
-  alignItems: "center",
+  alignItems: "start",
+  alignContent: "start",
 };
 
 export const iconStyle = {
