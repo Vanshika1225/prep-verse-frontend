@@ -8,7 +8,7 @@ import PlannerSidebar from "./PlannerSidebar/PlannerSidebar";
 import PlannerStats from "./PlannerStats/PlannerStats";
 import TodaysFocus from "./TodaysFocus/TodaysFocus";
 import WeekSchedule from "./WeekSchedule/WeekSchedule";
-import { innerBox, mainContentWrapper } from "./style";
+import { innerBox, mainContentWrapper, plannerWidgets } from "./style";
 import type { CreatePlanData, StudyPlan } from "./types";
 
 import {
@@ -131,7 +131,7 @@ const StudyPlanner = () => {
           <WeekSchedule />
         )}
 
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+        <Box sx={plannerWidgets}>
           <CalendarCard />
           <TodaysFocus />
         </Box>

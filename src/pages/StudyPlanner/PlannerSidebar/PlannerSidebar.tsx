@@ -8,7 +8,7 @@ import {
   useTheme,
 } from "@mui/material";
 
-import { plannerSidebarStyle } from "../style";
+import { plannerSidebarPanels, plannerSidebarStyle } from "../style";
 import type { StudyPlan } from "../types";
 
 import NoDataFound from "@/components/NoDataFound/NoDataFound";
@@ -40,7 +40,7 @@ const PlannerSidebar = ({
   ];
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+    <Box sx={plannerSidebarPanels}>
       <Box
         sx={{
           border: `1px solid ${theme.palette.divider}`,
