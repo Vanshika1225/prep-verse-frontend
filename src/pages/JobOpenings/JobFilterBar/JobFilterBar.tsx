@@ -1,9 +1,4 @@
-import BusinessCenterOutlinedIcon from "@mui/icons-material/BusinessCenterOutlined";
-import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
-import PublicOutlinedIcon from "@mui/icons-material/PublicOutlined";
-import SchoolOutlinedIcon from "@mui/icons-material/SchoolOutlined";
 import SearchIcon from "@mui/icons-material/Search";
-import TrendingUpOutlinedIcon from "@mui/icons-material/TrendingUpOutlined";
 import {
   Box,
   InputAdornment,
@@ -18,45 +13,10 @@ import {
   clearAllBtn,
   filterBarCard,
   filterTopRow,
-  quickFilterChip,
-  quickFiltersRow,
   searchInputStyle,
   selectDropdownStyle,
 } from "../style";
 import type { JobFilterBarProps } from "../types";
-
-const quickFilterItems = [
-  {
-    id: "remote",
-    label: "Remote",
-    icon: <PublicOutlinedIcon sx={{ fontSize: 14 }} />,
-  },
-  {
-    id: "wfh",
-    label: "Work From Home",
-    icon: <HomeOutlinedIcon sx={{ fontSize: 14 }} />,
-  },
-  {
-    id: "internship",
-    label: "Internship",
-    icon: <SchoolOutlinedIcon sx={{ fontSize: 14 }} />,
-  },
-  {
-    id: "entry-level",
-    label: "Entry Level",
-    icon: <TrendingUpOutlinedIcon sx={{ fontSize: 14 }} />,
-  },
-  {
-    id: "full-time",
-    label: "Full Time",
-    icon: <BusinessCenterOutlinedIcon sx={{ fontSize: 14 }} />,
-  },
-  {
-    id: "part-time",
-    label: "Part Time",
-    icon: <BusinessCenterOutlinedIcon sx={{ fontSize: 14 }} />,
-  },
-];
 
 const JobFilterBar = ({
   filters,
@@ -65,14 +25,6 @@ const JobFilterBar = ({
   onClear,
 }: JobFilterBarProps) => {
   const theme = useTheme();
-
-  const handleQuickFilterClick = (id: string) => {
-    if (filters.quickFilter === id) {
-      onChange({ quickFilter: "", page: 1 });
-    } else {
-      onChange({ quickFilter: id, page: 1 });
-    }
-  };
 
   return (
     <Box sx={filterBarCard}>
@@ -155,22 +107,6 @@ const JobFilterBar = ({
             </MenuItem>
           ))}
         </Select>
-      </Box>
-
-      <Box sx={quickFiltersRow}>
-        {quickFilterItems.map((chip) => {
-          const isActive = filters.quickFilter === chip.id;
-          return (
-            <Box
-              key={chip.id}
-              onClick={() => handleQuickFilterClick(chip.id)}
-              sx={quickFilterChip(theme, isActive)}
-            >
-              {chip.icon}
-              <span>{chip.label}</span>
-            </Box>
-          );
-        })}
 
         <Typography onClick={onClear} sx={clearAllBtn}>
           Clear All

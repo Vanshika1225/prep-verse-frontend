@@ -2,6 +2,7 @@ import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
 import WorkOutlineOutlinedIcon from "@mui/icons-material/WorkOutlineOutlined";
 import { Avatar, Box, Button, Typography, useTheme } from "@mui/material";
+import { useState } from "react";
 
 import {
   actionButtonsRow,
@@ -23,7 +24,7 @@ import {
 } from "../style";
 import type { JobCardProps, JobItem } from "../types";
 
-import { formatRelativeTime } from "@/utils/CommonMethods";
+import { formatRelativeTime, getInitials } from "@/utils/CommonMethods";
 
 const formatSalary = (salary: JobItem["salary"]): string => {
   if (salary?.display && salary.display !== "Not disclosed") {
@@ -37,23 +38,22 @@ const formatSalary = (salary: JobItem["salary"]): string => {
 
 const JobCard = ({ job, onApply }: JobCardProps) => {
   const theme = useTheme();
+  const [failedLogo, setFailedLogo] = useState<string | null>(null);
 
   return (
     <Box sx={jobCardContainer}>
       <Box sx={jobCardLeft}>
         <Box sx={companyLogoBox}>
-          {job.companyLogo ? (
+          {job.companyLogo && failedLogo !== job.companyLogo ? (
             <Box
               component="img"
               src={job.companyLogo}
               alt={job.company}
               sx={companyLogoImg}
-              onError={(e: any) => {
-                e.currentTarget.style.display = "none";
-              }}
+              onError={() => setFailedLogo(job.companyLogo ?? null)}
             />
           ) : (
-            <Avatar sx={jobCardAvatarStyle}>{job.company.charAt(0)}</Avatar>
+            <Avatar sx={jobCardAvatarStyle}>{getInitials(job.company)}</Avatar>
           )}
         </Box>
 

@@ -1,5 +1,3 @@
-import type { ReactNode } from "react";
-
 export interface ApiResponse<T> {
   success: boolean;
   message?: string;
@@ -115,7 +113,6 @@ export interface JobFilterState {
   experience: string;
   jobType: string;
   workMode: string;
-  quickFilter: string;
   sort: string;
   skill?: string;
   company?: string;
@@ -129,21 +126,12 @@ export const defaultJobFilters: JobFilterState = {
   experience: "",
   jobType: "",
   workMode: "",
-  quickFilter: "",
   sort: "recent",
   skill: "",
   company: "",
   page: 1,
   limit: 10,
 };
-
-export interface QuickFilterOption {
-  id: string;
-  label: string;
-  field: "workMode" | "jobType" | "experience";
-  value: string;
-  icon?: ReactNode;
-}
 
 export interface ApplyConfirmModalProps {
   open: boolean;
