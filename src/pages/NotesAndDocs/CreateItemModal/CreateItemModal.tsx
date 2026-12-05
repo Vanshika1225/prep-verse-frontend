@@ -8,10 +8,11 @@ import {
   Tabs,
   Typography,
 } from "@mui/material";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { blockGap, flexColumn, textAreaStyle } from "../notesDocs.styles";
 import type { CreateItemModalProps, ItemType } from "../notesDocs.types";
+import { getFolderPath } from "../notesDocs.utils";
 
 import ReusableModal from "@/components/ModalBox/ModalBox";
 import {
@@ -26,15 +27,43 @@ const CreateItemModal = ({
   folders,
 }: CreateItemModalProps) => {
   const [type, setType] = useState<ItemType>(defaultType);
-  const [title, setTitle] = useState("");
+  const [titles, setTitles] = useState<Record<ItemType, string>>({
+    note: "",
+    file: "",
+    link: "",
+  });
+  const [tagValues, setTagValues] = useState<Record<ItemType, string>>({
+    note: "",
+    file: "",
+    link: "",
+  });
   const [content, setContent] = useState("");
   const [linkUrl, setLinkUrl] = useState("");
-  const [tags, setTags] = useState("");
   const [folderId, setFolderId] = useState<string>("");
   const [file, setFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const title = titles[type];
+  const tags = tagValues[type];
+  const setTitle = (value: string) =>
+    setTitles((previous) => ({ ...previous, [type]: value }));
+  const setTags = (value: string) =>
+    setTagValues((previous) => ({ ...previous, [type]: value }));
 
   const [createItem, { isLoading: isCreating }] = useCreateItemMutation();
   const [uploadItem, { isLoading: isUploading }] = useUploadItemMutation();
+
+  const handleClose = () => {
+    setType(defaultType);
+    setTitles({ note: "", file: "", link: "" });
+    setTagValues({ note: "", file: "", link: "" });
+    setContent("");
+    setLinkUrl("");
+    setFolderId("");
+    setFile(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    onClose();
+  };
 
   const handleSubmit = async () => {
     if (!title.trim()) return;
@@ -59,17 +88,17 @@ const CreateItemModal = ({
       }).unwrap();
     }
 
-    onClose();
+    handleClose();
   };
 
   return (
     <ReusableModal
       open={open}
-      onClose={onClose}
+      onClose={handleClose}
       heading={<Typography variant="h6-bold">Add to Notes & Docs</Typography>}
       actions={
         <>
-          <Button variant="outlined" onClick={onClose}>
+          <Button variant="outlined" onClick={handleClose}>
             Cancel
           </Button>
           <Button
@@ -119,7 +148,7 @@ const CreateItemModal = ({
             <MenuItem value="">(Root / No folder)</MenuItem>
             {folders.map((f) => (
               <MenuItem key={f._id} value={f._id}>
-                {f.name}
+                {getFolderPath(f, folders)}
               </MenuItem>
             ))}
           </Select>
@@ -136,9 +165,7 @@ const CreateItemModal = ({
               value={content}
               onChange={(e) => setContent(e.target.value)}
               rows={4}
-              style={{
-                ...textAreaStyle,
-              }}
+              style={textAreaStyle}
             />
           </Box>
         )}
@@ -150,6 +177,7 @@ const CreateItemModal = ({
             </Typography>
             <input
               type="file"
+              ref={fileInputRef}
               onChange={(e) => {
                 if (e.target.files?.[0]) {
                   setFile(e.target.files[0]);

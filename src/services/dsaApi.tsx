@@ -9,6 +9,7 @@ import {
 import type { Problem } from "@/pages/DSAPractice/ProblemList/types";
 import { logout as logoutAction } from "@/redux/slices/authSlice";
 import { getAccessToken, setAccessToken, clearAuth } from "@/utils/authMethods";
+import { dashboardApi } from "@/services/DashboardApi";
 import {
   onMutationStartedDefault,
   onQueryStartedDefault,
@@ -178,7 +179,11 @@ export const dsaApi = createApi({
         body: data,
       }),
       invalidatesTags: ["problems"],
-      onQueryStarted: onMutationStartedDefault,
+      onQueryStarted: async (arg, lifecycleApi) => {
+        await onMutationStartedDefault(arg, lifecycleApi);
+        await lifecycleApi.queryFulfilled;
+        lifecycleApi.dispatch(dashboardApi.util.invalidateTags(["Streak"]));
+      },
     }),
 
     getAllProblemOverviewCount: builder.query<unknown, QueryParams>({

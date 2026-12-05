@@ -1,4 +1,5 @@
 import { Avatar, Box, Typography, useTheme } from "@mui/material";
+import { useState } from "react";
 
 import {
   companyLogoBox,
@@ -14,6 +15,7 @@ import type { RecommendedJobsCardProps } from "../../types";
 import RecommendedJobsSkeleton from "./RecommendedJobsSkeleton";
 
 import NoDataFound from "@/components/NoDataFound/NoDataFound";
+import { getInitials } from "@/utils/CommonMethods";
 
 const RecommendedJobsCard = ({
   jobs,
@@ -21,6 +23,7 @@ const RecommendedJobsCard = ({
   onSelectJob,
 }: RecommendedJobsCardProps) => {
   const theme = useTheme();
+  const [failedLogo, setFailedLogo] = useState<string | null>(null);
 
   return (
     <Box sx={sidebarCard}>
@@ -46,23 +49,39 @@ const RecommendedJobsCard = ({
             onClick={() => onSelectJob?.(job)}
             sx={{ ...recommendedItemContainer, cursor: "pointer" }}
           >
-            <Box sx={{ display: "flex", gap: 1.5, minWidth: 0 }}>
-              <Box sx={{ ...companyLogoBox, width: 38, height: 38 }}>
-                {job.companyLogo ? (
+            <Box sx={{ display: "flex", gap: 1.5, minWidth: 0, width: "100%" }}>
+              <Box
+                sx={{
+                  ...companyLogoBox,
+                  width: 56,
+                  height: 40,
+                  flexShrink: 0,
+                }}
+              >
+                {job.companyLogo && failedLogo !== job.companyLogo ? (
                   <Box
                     component="img"
                     src={job.companyLogo}
                     alt={job.company}
                     sx={companyLogoImg}
+                    onError={() => setFailedLogo(job.companyLogo ?? null)}
                   />
                 ) : (
-                  <Avatar sx={companyNameAvatar}>
-                    {job.company.charAt(0)}
+                  <Avatar
+                    variant="rounded"
+                    sx={{
+                      ...companyNameAvatar(theme),
+                      width: "100%",
+                      height: "100%",
+                      borderRadius: "inherit",
+                    }}
+                  >
+                    {getInitials(job.company)}
                   </Avatar>
                 )}
               </Box>
 
-              <Box sx={flexColumn}>
+              <Box sx={{ ...flexColumn, flex: 1, minWidth: 0 }}>
                 <Typography variant="body-bold" sx={recommendationTitleSTyle}>
                   {job.title}
                 </Typography>

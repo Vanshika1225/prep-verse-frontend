@@ -73,7 +73,9 @@ const FilterBar = ({
     const files = Array.from(e.target.files ?? []);
     if (files.length > 0) {
       const relativePath = files[0]?.webkitRelativePath ?? "";
-      const folderName = relativePath.split("/")[0] ?? "Imported Folder";
+      const folderName =
+        relativePath.split("/").find((segment) => segment.length > 0) ??
+        "Imported Folder";
       onImportFolder(folderName, files);
     }
     e.target.value = "";
@@ -135,7 +137,14 @@ const FilterBar = ({
         </Button>
       </Box>
 
-      <Box sx={flexCenter}>
+      <Box
+        sx={{
+          ...flexCenter,
+          flexWrap: "wrap",
+          width: { xs: "100%", sm: "auto" },
+          justifyContent: { xs: "flex-start", sm: "flex-end" },
+        }}
+      >
         <OutlinedInput
           placeholder="Search here..."
           value={search}

@@ -6,7 +6,7 @@ import {
   InsightsRounded,
   LightbulbOutlined,
 } from "@mui/icons-material";
-import { Box, Skeleton, Typography } from "@mui/material";
+import { Box, Skeleton, Typography, useMediaQuery } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 
 import { parseYMD } from "../ContestsUtils";
@@ -53,14 +53,15 @@ const RING_PROGRESS = 0.8;
 const Donut = ({
   value,
   loading = false,
+  size = 111,
 }: {
   value: number;
   loading?: boolean;
+  size?: number;
 }) => {
   const theme = useTheme();
 
-  const size = 111;
-  const stroke = 11;
+  const stroke = size < 90 ? 8 : 11;
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
 
@@ -238,7 +239,7 @@ const RatingCard = ({
 
       <Typography
         variant="body1-medium"
-        sx={{ color: theme.palette.appText.secondary }}
+        sx={{ color: theme.palette.appText.secondary, minWidth: 0 }}
       >
         {label}
       </Typography>
@@ -297,6 +298,9 @@ const RatingCard = ({
 
 const ContestSidebar = () => {
   const theme = useTheme();
+  const compactLayout = useMediaQuery(
+    "(min-width: 420px) and (max-width: 599.95px)",
+  );
   const { data, isLoading } = useGetContestAnalyticsQuery();
 
   if (!data?.data && !isLoading) {
@@ -339,96 +343,123 @@ const ContestSidebar = () => {
         display: "flex",
         flexDirection: "column",
         gap: 2,
+        containerType: "inline-size",
+        containerName: "contest-sidebar",
       }}
     >
-      <Box sx={{ ...Card, pb: "22px" }}>
-        <CardHeader title="Contest Performance" />
-
-        <Box sx={chartBoxStyle}>
-          <Donut value={performance.participated} loading={isLoading} />
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: "minmax(0, 1fr)",
+          gap: 2,
+          "@container contest-sidebar (min-width: 420px)": {
+            gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+          },
+          alignItems: "stretch",
+        }}
+      >
+        <Box sx={{ ...Card, pb: "22px", minWidth: 0 }}>
+          <CardHeader title="Contest Performance" />
 
           <Box
             sx={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "14px",
+              ...chartBoxStyle,
+              ...(compactLayout && {
+                gridTemplateColumns: "76px minmax(0, 1fr)",
+                columnGap: "12px",
+              }),
             }}
           >
-            <Stat
-              label="Participated"
+            <Donut
               value={performance.participated}
               loading={isLoading}
+              size={compactLayout ? 76 : 111}
             />
 
-            <Stat label="Won" value={performance.won} loading={isLoading} />
+            <Box
+              sx={{
+                display: "flex",
+                flexDirection: "column",
+                gap: compactLayout ? "8px" : "14px",
+                minWidth: 0,
+              }}
+            >
+              <Stat
+                label="Participated"
+                value={performance.participated}
+                loading={isLoading}
+              />
 
-            <Stat
-              label="Top 10 Finishes"
-              value={performance.top10Finishes}
-              loading={isLoading}
-            />
+              <Stat label="Won" value={performance.won} loading={isLoading} />
 
-            <Stat
-              label="Win Rate"
-              value={`${Number(performance.winRate.toFixed(1))}%`}
-              loading={isLoading}
-            />
+              <Stat
+                label="Top 10 Finishes"
+                value={performance.top10Finishes}
+                loading={isLoading}
+              />
+
+              <Stat
+                label="Win Rate"
+                value={`${Number(performance.winRate.toFixed(1))}%`}
+                loading={isLoading}
+              />
+            </Box>
           </Box>
         </Box>
-      </Box>
 
-      <Box sx={Card}>
-        <CardHeader title="Ratings Overview" />
+        <Box sx={{ ...Card, minWidth: 0 }}>
+          <CardHeader title="Ratings Overview" />
 
-        <Box
-          sx={{
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
-            gap: "14px",
-            mt: "16px",
-          }}
-        >
-          <RatingCard
-            icon={
-              <InsightsRounded
-                sx={{ fontSize: 18, color: theme.palette.primary.main }}
-              />
-            }
-            iconBg={theme.palette.secondary.main100 ?? ""}
-            label="Contest Rating"
-            value={ratings.contestRating ?? "-"}
-            loading={isLoading}
-            footer={
-              latestRatingChange !== null &&
-              latestRatingChange !== undefined ? (
-                <Delta value={latestRatingChange} />
-              ) : undefined
-            }
-          />
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: compactLayout ? "1fr" : "1fr 1fr",
+              gap: "14px",
+              mt: "16px",
+            }}
+          >
+            <RatingCard
+              icon={
+                <InsightsRounded
+                  sx={{ fontSize: 18, color: theme.palette.primary.main }}
+                />
+              }
+              iconBg={theme.palette.secondary.main100 ?? ""}
+              label="Contest Rating"
+              value={ratings.contestRating ?? "-"}
+              loading={isLoading}
+              footer={
+                latestRatingChange !== null &&
+                latestRatingChange !== undefined ? (
+                  <Delta value={latestRatingChange} />
+                ) : undefined
+              }
+            />
 
-          <RatingCard
-            icon={
-              <EmojiEventsOutlined
-                sx={{ fontSize: 18, color: theme.palette.warning.main }}
-              />
-            }
-            iconBg={theme.palette.secondary.main100 ?? ""}
-            label="Highest Rating"
-            value={ratings.highestRating ?? "-"}
-            loading={isLoading}
-            footer={
-              highestRatingDate ? (
-                <Typography
-                  sx={{
-                    fontSize: 11.5,
-                    color: theme.palette.appText.muted,
-                  }}
-                >
-                  {formatDate(highestRatingDate, false)}
-                </Typography>
-              ) : undefined
-            }
-          />
+            <RatingCard
+              icon={
+                <EmojiEventsOutlined
+                  sx={{ fontSize: 18, color: theme.palette.warning.main }}
+                />
+              }
+              iconBg={theme.palette.secondary.main100 ?? ""}
+              label="Highest Rating"
+              value={ratings.highestRating ?? "-"}
+              loading={isLoading}
+              footer={
+                highestRatingDate ? (
+                  <Typography
+                    sx={{
+                      fontSize: 11.5,
+                      color: theme.palette.appText.muted,
+                    }}
+                  >
+                    {formatDate(highestRatingDate, false)}
+                  </Typography>
+                ) : undefined
+              }
+            />
+          </Box>
         </Box>
       </Box>
 
@@ -466,6 +497,9 @@ const ContestSidebar = () => {
           bgcolor: theme.palette.primary.main100,
           borderColor: theme.palette.primary.main100,
           display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 2,
         }}
       >
         <Box>
@@ -511,6 +545,8 @@ const ContestSidebar = () => {
             width: 112,
             height: 96,
             objectFit: "contain",
+            flexShrink: 0,
+            alignSelf: "center",
           }}
         />
       </Box>

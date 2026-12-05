@@ -4,6 +4,7 @@ import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import DescriptionRoundedIcon from "@mui/icons-material/DescriptionRounded";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import FolderOpenRoundedIcon from "@mui/icons-material/FolderOpenRounded";
 import FolderRoundedIcon from "@mui/icons-material/FolderRounded";
 import LinkRoundedIcon from "@mui/icons-material/LinkRounded";
 import MoreVertRoundedIcon from "@mui/icons-material/MoreVertRounded";
@@ -45,11 +46,14 @@ import type {
   NotesFolder,
   NotesItem,
 } from "../notesDocs.types";
+import { getFolderPath } from "../notesDocs.utils";
 
 import NoDataFound from "@/components/NoDataFound/NoDataFound";
 
 const MyFilesSection = ({
   folders,
+  allFolders,
+  showSubfolders,
   isFoldersLoading,
   selectedFolder,
   folderItems,
@@ -68,6 +72,11 @@ const MyFilesSection = ({
 }: MyFilesSectionProps) => {
   const theme = useTheme();
   const carouselRef = useRef<HTMLDivElement>(null);
+  const childFolders = selectedFolder
+    ? allFolders.filter(
+        (folder) => folder.parentFolderId === selectedFolder._id,
+      )
+    : [];
 
   const [folderMenuAnchor, setFolderMenuAnchor] = useState<null | HTMLElement>(
     null,
@@ -139,6 +148,86 @@ const MyFilesSection = ({
     }
   };
 
+  const renderFolderCard = (folder: NotesFolder) => {
+    const isSelected = selectedFolder?._id === folder._id;
+
+    return (
+      <Box
+        key={folder._id}
+        onClick={() => onSelectFolder(folder)}
+        sx={{
+          ...folderCardSx,
+          minWidth: { xs: 185, sm: 210 },
+          maxWidth: { xs: 185, sm: 210 },
+          flexShrink: 0,
+          border: isSelected
+            ? `2px solid ${theme.palette.primary.main}`
+            : `1px solid ${theme.palette.border.main}`,
+          backgroundColor: isSelected
+            ? theme.palette.primary.main100
+            : theme.palette.white.main,
+          boxShadow: isSelected
+            ? "0 4px 16px rgba(80, 35, 231, 0.15)"
+            : "none",
+          transform: isSelected ? "translateY(-2px)" : "none",
+          position: "relative",
+        }}
+      >
+        <Box sx={commonStyle}>
+          <FolderRoundedIcon
+            sx={{
+              color: isSelected
+                ? theme.palette.primary.main
+                : theme.palette.secondary.main,
+              fontSize: 38,
+            }}
+          />
+          <Box sx={{ display: "flex", alignItems: "center" }}>
+            <IconButton
+              size="small"
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleFavorite(folder._id, !folder.isFavorite);
+              }}
+              sx={{ color: theme.palette.warning.main, p: 0.5 }}
+            >
+              {folder.isFavorite ? (
+                <StarRoundedIcon fontSize="small" />
+              ) : (
+                <StarBorderRoundedIcon fontSize="small" />
+              )}
+            </IconButton>
+
+            <IconButton
+              size="small"
+              onClick={(e) => handleOpenFolderMenu(e, folder)}
+              sx={{ color: theme.palette.border.main200, p: 0.5 }}
+            >
+              <MoreVertRoundedIcon fontSize="small" />
+            </IconButton>
+          </Box>
+        </Box>
+
+        <Box sx={{ ...flexColumn, mt: 1.5 }}>
+          <Typography variant="body-bold" sx={folderNameStyle}>
+            {getFolderPath(folder, allFolders)}
+          </Typography>
+          <Typography
+            variant="caption"
+            sx={{
+              color: isSelected
+                ? theme.palette.primary.main
+                : theme.palette.black.secondary,
+              fontWeight: isSelected ? 600 : 400,
+            }}
+          >
+            {folder.itemCount ?? 0} items
+          </Typography>
+        </Box>
+      </Box>
+    );
+  };
+
   return (
     <Box sx={sectionCardSx}>
       <Box sx={headerRowStyle}>
@@ -203,85 +292,45 @@ const MyFilesSection = ({
             </Box>
           ))}
 
-        {folders.map((folder) => {
-          const isSelected = selectedFolder?._id === folder._id;
-
-          return (
-            <Box
-              key={folder._id}
-              onClick={() => onSelectFolder(folder)}
-              sx={{
-                ...folderCardSx,
-                minWidth: { xs: 185, sm: 210 },
-                maxWidth: { xs: 185, sm: 210 },
-                flexShrink: 0,
-                border: isSelected
-                  ? `2px solid ${theme.palette.primary.main}`
-                  : `1px solid ${theme.palette.border.main}`,
-                backgroundColor: isSelected
-                  ? theme.palette.primary.main100
-                  : theme.palette.white.main,
-                boxShadow: isSelected
-                  ? "0 4px 16px rgba(80, 35, 231, 0.15)"
-                  : "none",
-                transform: isSelected ? "translateY(-2px)" : "none",
-                position: "relative",
-              }}
-            >
-              <Box sx={commonStyle}>
-                <FolderRoundedIcon
-                  sx={{
-                    color: isSelected
-                      ? theme.palette.primary.main
-                      : theme.palette.secondary.main,
-                    fontSize: 38,
-                  }}
-                />
-                <Box sx={{ display: "flex", alignItems: "center" }}>
-                  <IconButton
-                    size="small"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onToggleFavorite(folder._id, !folder.isFavorite);
-                    }}
-                    sx={{ color: theme.palette.warning.main, p: 0.5 }}
-                  >
-                    {folder.isFavorite ? (
-                      <StarRoundedIcon fontSize="small" />
-                    ) : (
-                      <StarBorderRoundedIcon fontSize="small" />
-                    )}
-                  </IconButton>
-
-                  <IconButton
-                    size="small"
-                    onClick={(e) => handleOpenFolderMenu(e, folder)}
-                    sx={{ color: theme.palette.border.main200, p: 0.5 }}
-                  >
-                    <MoreVertRoundedIcon fontSize="small" />
-                  </IconButton>
-                </Box>
-              </Box>
-
-              <Box sx={{ ...flexColumn, mt: 1.5 }}>
-                <Typography variant="body-bold" sx={folderNameStyle}>
-                  {folder.name}
-                </Typography>
-                <Typography
-                  variant="caption"
-                  sx={{
-                    color: isSelected
-                      ? theme.palette.primary.main
-                      : theme.palette.black.secondary,
-                    fontWeight: isSelected ? 600 : 400,
-                  }}
-                >
-                  {folder.itemCount ?? 0} items
-                </Typography>
-              </Box>
+        {showSubfolders && !isFoldersLoading && (
+          <Box
+            onClick={() => onSelectFolder(null)}
+            sx={{
+              ...folderCardSx,
+              minWidth: { xs: 185, sm: 210 },
+              maxWidth: { xs: 185, sm: 210 },
+              flexShrink: 0,
+              border: !selectedFolder
+                ? `2px solid ${theme.palette.primary.main}`
+                : `1px solid ${theme.palette.border.main}`,
+              backgroundColor: !selectedFolder
+                ? theme.palette.primary.main100
+                : theme.palette.white.main,
+              boxShadow: !selectedFolder
+                ? "0 4px 16px rgba(80, 35, 231, 0.15)"
+                : "none",
+            }}
+          >
+            <Box sx={commonStyle}>
+              <FolderOpenRoundedIcon
+                sx={{
+                  color: theme.palette.primary.main,
+                  fontSize: 38,
+                }}
+              />
             </Box>
-          );
-        })}
+            <Box sx={{ ...flexColumn, mt: 1.5 }}>
+              <Typography variant="body-bold" sx={folderNameStyle}>
+                Root Files
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                Files outside folders
+              </Typography>
+            </Box>
+          </Box>
+        )}
+
+        {folders.map(renderFolderCard)}
 
         <Box
           sx={{
@@ -304,6 +353,15 @@ const MyFilesSection = ({
         </Box>
       </Box>
 
+      {showSubfolders && selectedFolder && childFolders.length > 0 && (
+        <Box sx={{ mt: 2 }}>
+          <Typography variant="body-bold" sx={{ display: "block", mb: 1 }}>
+            Folders in {getFolderPath(selectedFolder, allFolders)}
+          </Typography>
+          <Box sx={carouselStyle}>{childFolders.map(renderFolderCard)}</Box>
+        </Box>
+      )}
+
       <Divider sx={{ my: 2.5, borderColor: theme.palette.primary.main100 }} />
 
       <Box sx={{ ...flexCenter, mb: 2 }}>
@@ -311,7 +369,10 @@ const MyFilesSection = ({
           variant="body-bold"
           sx={{ color: theme.palette.black.main }}
         >
-          Files in {selectedFolder?.name ?? "Folder"}
+          Files in{" "}
+          {selectedFolder
+            ? getFolderPath(selectedFolder, allFolders)
+            : "Root"}
         </Typography>
         <Chip
           label={`${folderItemsTotal} items`}

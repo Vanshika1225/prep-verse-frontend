@@ -1,5 +1,5 @@
 import { Box, Grid, Snackbar, Typography, useTheme } from "@mui/material";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import CreateFolderModal from "./CreateFolderModal/CreateFolderModal";
 import CreateItemModal from "./CreateItemModal/CreateItemModal";
@@ -21,6 +21,7 @@ import type {
   NotesFolder,
   NotesItem,
 } from "./notesDocs.types";
+import { getFolderPath } from "./notesDocs.utils";
 
 import {
   useCreateFolderMutation,
@@ -40,12 +41,52 @@ import {
 
 const NOTES_ITEMS_PAGE_SIZE = 30;
 
+const getImportErrorMessage = (error: unknown) => {
+  if (typeof error !== "object" || error === null) return "Upload failed.";
+
+  if (
+    "data" in error &&
+    typeof error.data === "object" &&
+    error.data !== null &&
+    "message" in error.data &&
+    typeof error.data.message === "string"
+  ) {
+    return error.data.message;
+  }
+
+  if ("message" in error && typeof error.message === "string") {
+    return error.message;
+  }
+
+  return "Upload failed.";
+};
+
+const getImportSummary = (
+  action: string,
+  uploaded: number,
+  total: number,
+  failures: { name: string; message: string }[],
+) => {
+  if (failures.length === 0) {
+    return `${action} ${uploaded} file(s) successfully.`;
+  }
+
+  const details = failures
+    .slice(0, 2)
+    .map(({ name, message }) => `${name}: ${message}`)
+    .join("; ");
+  const remaining = failures.length > 2 ? `; +${failures.length - 2} more` : "";
+
+  return `${action} ${uploaded}/${total} file(s); ${failures.length} failed. ${details}${remaining}`;
+};
+
 export const NotesAndDocs = () => {
   const theme = useTheme();
 
   const [activeView, setActiveView] = useState<FilterView>("all");
   const [search, setSearch] = useState("");
   const [isFolderModalOpen, setIsFolderModalOpen] = useState(false);
+  const [folderParentId, setFolderParentId] = useState<string | null>(null);
   const [isItemModalOpen, setIsItemModalOpen] = useState(false);
   const [itemTypeToCreate, setItemTypeToCreate] = useState<ItemType>("note");
   const [selectedFolder, setSelectedFolder] = useState<NotesFolder | null>(
@@ -89,37 +130,41 @@ export const NotesAndDocs = () => {
   const {
     data: foldersRes,
     isLoading: isFoldersLoading,
-  } = useGetFoldersQuery(
-    activeView === "favorites" ? { favorite: true } : undefined,
-  );
+    isFetching: isFoldersFetching,
+  } = useGetFoldersQuery();
   const { data: resourcesRes, isLoading: isResourcesLoading } =
     useGetResourcesQuery({ search, limit: 12 });
 
-  const folders = foldersRes?.data ?? [];
+  const allFolders = useMemo(() => foldersRes?.data ?? [], [foldersRes?.data]);
   const resources = resourcesRes?.data ?? [];
   const overview = overviewRes?.data;
 
+  const folderCards =
+    activeView === "favorites"
+      ? allFolders.filter((folder) => folder.isFavorite)
+      : allFolders.filter(
+          (folder) => (folder.parentFolderId ?? null) === null,
+        );
   const filteredFolders = search.trim()
-    ? folders.filter((f: any) =>
-        f.name.toLowerCase().includes(search.trim().toLowerCase()),
+    ? folderCards.filter((folder) =>
+        getFolderPath(folder, allFolders)
+          .toLowerCase()
+          .includes(search.trim().toLowerCase()),
       )
-    : folders;
+    : folderCards;
 
   useEffect(() => {
-    if (filteredFolders.length > 0) {
-      const exists = filteredFolders.find(
-        (f: any) => f._id === selectedFolder?._id,
-      );
-      if (!exists) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setSelectedFolder(filteredFolders[0] ?? null);
-      }
-    } else {
+    if (
+      !isFoldersFetching &&
+      selectedFolder &&
+      !allFolders.some((folder) => folder._id === selectedFolder._id)
+    ) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setSelectedFolder(null);
     }
-  }, [filteredFolders, selectedFolder]);
+  }, [allFolders, isFoldersFetching, selectedFolder]);
 
-  const folderItemsKey = `${selectedFolder?._id ?? ""}:${search}`;
+  const folderItemsKey = `${selectedFolder?._id ?? "root"}:${search}`;
   const folderItemsPage =
     folderItemsPageState.key === folderItemsKey
       ? folderItemsPageState.page
@@ -130,12 +175,17 @@ export const NotesAndDocs = () => {
     isFetching: isFolderItemsFetching,
   } = useGetItemsQuery(
     {
-      folderId: selectedFolder?._id,
+      folderId: selectedFolder?._id ?? "root",
       search: search || undefined,
       page: folderItemsPage,
       limit: NOTES_ITEMS_PAGE_SIZE,
     },
-    { skip: !selectedFolder },
+    {
+      skip:
+        activeView === "trash" ||
+        activeView === "resources" ||
+        (activeView === "favorites" && !selectedFolder),
+    },
   );
   const trashItemsKey = search;
   const trashItemsPage =
@@ -165,8 +215,29 @@ export const NotesAndDocs = () => {
   const [deleteItemForever] = useDeleteItemForeverMutation();
   const [triggerDownload] = useLazyDownloadResourceQuery();
 
+  const showImportStatus = (status: string) => {
+    setImportStatus(status);
+    setTimeout(() => setImportStatus(null), 6000);
+  };
+
+  const openCreateFolder = (parentId: string | null = null) => {
+    setFolderParentId(parentId);
+    setIsFolderModalOpen(true);
+  };
+
+  const handleViewChange = (view: FilterView) => {
+    setActiveView(view);
+    if (view !== "trash" && view !== "resources") {
+      setSelectedFolder(null);
+    }
+  };
+
+  const shouldShowFolderItems =
+    activeView !== "favorites" || selectedFolder !== null;
   const folderItems =
-    loadedFolderItems.key === folderItemsKey ? loadedFolderItems.items : [];
+    shouldShowFolderItems && loadedFolderItems.key === folderItemsKey
+      ? loadedFolderItems.items
+      : [];
   const trashItems =
     loadedTrashItems.key === trashItemsKey ? loadedTrashItems.items : [];
 
@@ -261,7 +332,7 @@ export const NotesAndDocs = () => {
       if (selectedFolder?._id === id) {
         setSelectedFolder(null);
       }
-      setImportStatus("Folder deleted. Items moved to Trash.");
+      setImportStatus("Folder and its subfolders moved to Trash.");
       setTimeout(() => setImportStatus(null), 3000);
     } catch (err) {
       console.error("Delete folder failed", err);
@@ -322,71 +393,120 @@ export const NotesAndDocs = () => {
   const handleImportFolder = async (folderName: string, files: File[]) => {
     try {
       setImportStatus(`Creating folder "${folderName}"...`);
-      const folderRes = await createFolder({ name: folderName }).unwrap();
+      const folderRes = await createFolder({
+        name: folderName,
+        parentFolderId: selectedFolder?._id ?? null,
+      }).unwrap();
       const newFolder = folderRes.data;
 
       setSelectedFolder(newFolder);
 
+      const folderIds = new Map<string, string>([["", newFolder._id]]);
+      const failures: { name: string; message: string }[] = [];
+      let uploaded = 0;
+
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
         if (!file) continue;
 
         setImportStatus(
-          `Uploading file ${i + 1} of ${files.length}: ${file.name}...`,
+          `Importing file ${i + 1} of ${files.length}: ${file.name}...`,
         );
 
-        const formData = new FormData();
-        formData.append("file", file);
-        formData.append("title", file.name);
-        formData.append("folderId", newFolder._id);
-
         try {
+          const pathParts = (file.webkitRelativePath || file.name)
+            .replace(/\\/g, "/")
+            .split("/")
+            .filter(Boolean);
+          const relativeParts =
+            pathParts.length > 1 ? pathParts.slice(1) : pathParts;
+          const directoryParts = relativeParts.slice(0, -1);
+          let parentFolderId = newFolder._id;
+          let directoryPath = "";
+
+          for (const directoryName of directoryParts) {
+            directoryPath = directoryPath
+              ? `${directoryPath}/${directoryName}`
+              : directoryName;
+            let childFolderId = folderIds.get(directoryPath);
+
+            if (!childFolderId) {
+              const childFolder = await createFolder({
+                name: directoryName,
+                parentFolderId,
+              }).unwrap();
+              childFolderId = childFolder.data._id;
+              folderIds.set(directoryPath, childFolderId);
+            }
+
+            parentFolderId = childFolderId;
+          }
+
+          const formData = new FormData();
+          formData.append("file", file);
+          formData.append("title", file.name);
+          formData.append("folderId", parentFolderId);
           await uploadItem(formData).unwrap();
+          uploaded += 1;
         } catch (uploadErr) {
-          console.error(`Failed to upload ${file?.name}:`, uploadErr);
+          console.error(`Failed to import ${file.name}:`, uploadErr);
+          failures.push({
+            name: file.name,
+            message: getImportErrorMessage(uploadErr),
+          });
         }
       }
 
-      setImportStatus(`Successfully imported folder "${folderName}"!`);
-      setTimeout(() => setImportStatus(null), 3000);
+      showImportStatus(
+        getImportSummary(
+          `Imported folder "${folderName}":`,
+          uploaded,
+          files.length,
+          failures,
+        ),
+      );
     } catch (err) {
       console.error("Folder import error:", err);
-      setImportStatus("Failed to import folder. Please check file sizes.");
-      setTimeout(() => setImportStatus(null), 3000);
+      showImportStatus(
+        `Could not create folder "${folderName}": ${getImportErrorMessage(err)}`,
+      );
     }
   };
 
   const handleImportFiles = async (files: File[]) => {
-    try {
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        if (!file) continue;
+    const failures: { name: string; message: string }[] = [];
+    let uploaded = 0;
 
-        setImportStatus(
-          `Uploading file ${i + 1} of ${files.length}: ${file.name}...`,
-        );
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      if (!file) continue;
 
-        const formData = new FormData();
-        formData.append("file", file);
-        formData.append("title", file.name);
-        if (selectedFolder?._id) {
-          formData.append("folderId", selectedFolder._id);
-        }
+      setImportStatus(
+        `Uploading file ${i + 1} of ${files.length}: ${file.name}...`,
+      );
 
-        try {
-          await uploadItem(formData).unwrap();
-        } catch (uploadErr) {
-          console.error(`Failed to upload ${file.name}:`, uploadErr);
-        }
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("title", file.name);
+      if (selectedFolder?._id) {
+        formData.append("folderId", selectedFolder._id);
       }
 
-      setImportStatus(`Successfully uploaded ${files.length} file(s)!`);
-      setTimeout(() => setImportStatus(null), 3000);
-    } catch (err) {
-      console.error("Files import error:", err);
-      setImportStatus("Failed to upload files. Please try again.");
-      setTimeout(() => setImportStatus(null), 3000);
+      try {
+        await uploadItem(formData).unwrap();
+        uploaded += 1;
+      } catch (uploadErr) {
+        console.error(`Failed to upload ${file.name}:`, uploadErr);
+        failures.push({
+          name: file.name,
+          message: getImportErrorMessage(uploadErr),
+        });
+      }
     }
+
+    showImportStatus(
+      getImportSummary("Uploaded", uploaded, files.length, failures),
+    );
   };
 
   const handleRestoreItem = async (id: string) => {
@@ -428,13 +548,11 @@ export const NotesAndDocs = () => {
 
       <FilterBar
         activeView={activeView}
-        onViewChange={(view: any) => {
-          setActiveView(view);
-        }}
+        onViewChange={handleViewChange}
         search={search}
         onSearchChange={setSearch}
         onOpenCreateItem={handleOpenCreateItem}
-        onOpenCreateFolder={() => setIsFolderModalOpen(true)}
+        onOpenCreateFolder={() => openCreateFolder()}
         onImportFiles={handleImportFiles}
         onImportFolder={handleImportFolder}
       />
@@ -457,18 +575,24 @@ export const NotesAndDocs = () => {
           {activeView !== "trash" && activeView !== "resources" && (
             <MyFilesSection
               folders={filteredFolders}
+              allFolders={allFolders}
+              showSubfolders={activeView !== "favorites"}
               isFoldersLoading={isFoldersLoading}
               selectedFolder={selectedFolder}
               folderItems={folderItems}
               folderItemsTotal={
-                folderItemsRes?.data.pagination.total ?? folderItems.length
+                shouldShowFolderItems
+                  ? folderItemsRes?.data.pagination.total ?? folderItems.length
+                  : 0
               }
               isFolderItemsLoading={isFolderItemsLoading}
               isLoadingMoreFolderItems={
                 isFolderItemsFetching && !isFolderItemsLoading
               }
               onLoadMoreFolderItems={handleLoadMoreFolderItems}
-              onOpenCreateFolder={() => setIsFolderModalOpen(true)}
+              onOpenCreateFolder={() =>
+                openCreateFolder(selectedFolder?._id ?? null)
+              }
               onSelectFolder={setSelectedFolder}
               onToggleFavorite={handleToggleFavoriteFolder}
               onEditFolder={setEditingFolder}
@@ -536,13 +660,14 @@ export const NotesAndDocs = () => {
       <CreateFolderModal
         open={isFolderModalOpen}
         onClose={() => setIsFolderModalOpen(false)}
+        parentFolderId={folderParentId}
       />
 
       <CreateItemModal
         open={isItemModalOpen}
         onClose={() => setIsItemModalOpen(false)}
         defaultType={itemTypeToCreate}
-        folders={folders}
+        folders={allFolders}
       />
     </Box>
   );

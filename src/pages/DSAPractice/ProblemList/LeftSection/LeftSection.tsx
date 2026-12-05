@@ -220,10 +220,12 @@ const getColumns = (
         sx={{
           display: "flex",
           alignItems: "center",
-          gap: 0.5,
+          alignSelf: "stretch",
+          gap: 0.75,
           flexWrap: "wrap",
           width: "100%",
-          py: 0.5,
+          py: 1.5,
+          boxSizing: "border-box",
         }}
       >
         {row.topics?.length ? (
@@ -391,7 +393,7 @@ const ProblemCard = ({
   return (
     <Box
       sx={{
-        p: 2,
+        p: { xs: 2, md: 2.25 },
         border: `1px solid ${theme.palette.divider}`,
         borderRadius: "10px",
         bgcolor: "white",
@@ -456,6 +458,10 @@ const ProblemCard = ({
         sx={{
           display: "block",
           color: theme.palette.black.secondary,
+          lineHeight: 1.6,
+          overflowWrap: "anywhere",
+          whiteSpace: "normal",
+          mb: 0.25,
         }}
       >
         {problem.topics.length > 0 ? problem.topics.join(", ") : "-"}

@@ -14,10 +14,39 @@ export const mainContentWrapper = {
   mt: "16px",
 
   "@media (max-width: 1250px)": {
-    gridTemplateColumns: "200px minmax(0, 1fr)",
+    gridTemplateColumns: "1fr",
+  },
+};
+
+export const plannerSidebarPanels = {
+  display: "flex",
+  flexDirection: "column",
+  gap: 2,
+
+  "@media (max-width: 1250px)": {
+    display: "grid",
+    gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+    alignItems: "start",
   },
 
-  "@media (max-width: 900px)": {
+  "@media (max-width: 600px)": {
+    gridTemplateColumns: "1fr",
+  },
+};
+
+export const plannerWidgets = {
+  display: "flex",
+  flexDirection: "column",
+  gap: 2,
+
+  "@media (max-width: 1250px)": {
+    display: "grid",
+    gridColumn: "1 / -1",
+    gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+    alignItems: "start",
+  },
+
+  "@media (max-width: 600px)": {
     gridTemplateColumns: "1fr",
   },
 };

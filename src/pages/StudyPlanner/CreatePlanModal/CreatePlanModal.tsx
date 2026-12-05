@@ -240,11 +240,16 @@ const CreatePlanModal = ({ open, onClose, onCreate, isLoading }: Props) => {
                 alignItems: "center",
                 justifyContent: "center",
                 bgcolor: index <= step ? "primary.main" : "action.hover",
-                color:
-                  index <= step ? "primary.contrastText" : "text.secondary",
               }}
             >
-              <Typography variant="caption">{index + 1}</Typography>
+              <Typography
+                variant="caption"
+                sx={{
+                  color: index <= step ? "#fff" : "#000",
+                }}
+              >
+                {index + 1}
+              </Typography>
             </Box>
 
             <Typography
@@ -379,9 +384,7 @@ const CreatePlanModal = ({ open, onClose, onCreate, isLoading }: Props) => {
               value={form.track}
               label="Learning Track"
               disabled={isLoading}
-              onChange={(event) =>
-                handleTrackChange(event.target.value)
-              }
+              onChange={(event) => handleTrackChange(event.target.value)}
             >
               {TRACKS.map((track) => (
                 <MenuItem key={track.value} value={track.value}>
@@ -477,9 +480,9 @@ const CreatePlanModal = ({ open, onClose, onCreate, isLoading }: Props) => {
                       key={subject}
                       control={
                         <Checkbox
-                        checked={form.subjects.includes(subject)}
-                        disabled={isLoading}
-                        onChange={() => toggleSubject(subject)}
+                          checked={form.subjects.includes(subject)}
+                          disabled={isLoading}
+                          onChange={() => toggleSubject(subject)}
                         />
                       }
                       label={subject}

@@ -2,8 +2,10 @@ export const flexColumn = { display: "flex", flexDirection: "column" };
 
 export const mainGrid = {
   display: "grid",
+  width: "100%",
+  minWidth: 0,
   gridTemplateColumns: {
-    xs: "1fr",
+    xs: "minmax(0, 1fr)",
     lg: "minmax(0, 7.3fr) minmax(0, 2.7fr)",
   },
   gap: 3.5,
@@ -11,6 +13,9 @@ export const mainGrid = {
 };
 
 export const filterBarCard = (theme: any) => ({
+  width: "100%",
+  minWidth: 0,
+  boxSizing: "border-box",
   bgcolor: theme.palette.white.main,
   border: `1px solid ${theme.palette.border.main}`,
   borderRadius: "12px",
@@ -20,10 +25,12 @@ export const filterBarCard = (theme: any) => ({
 
 export const filterTopRow = {
   display: "grid",
+  width: "100%",
+  minWidth: 0,
   gridTemplateColumns: {
-    xs: "1fr",
-    sm: "1.6fr 1fr",
-    md: "2fr 1fr 1fr 1fr auto",
+    xs: "minmax(0, 1fr)",
+    sm: "repeat(2, minmax(0, 1fr))",
+    md: "minmax(0, 2fr) repeat(3, minmax(0, 1fr)) auto",
   },
   gap: 1.5,
   alignItems: "center",
@@ -44,6 +51,7 @@ export const outline = (theme: any) => ({
 
 export const searchInputStyle = (theme: any) => ({
   width: "100%",
+  minWidth: 0,
   borderRadius: "8px",
   bgcolor: theme.palette.white.main,
   fontSize: 13,
@@ -56,6 +64,8 @@ export const searchInputStyle = (theme: any) => ({
 });
 
 export const selectDropdownStyle = (theme: any) => ({
+  width: "100%",
+  minWidth: 0,
   bgcolor: theme.palette.white.main,
   borderRadius: "8px",
   fontSize: 13,
@@ -67,6 +77,10 @@ export const selectDropdownStyle = (theme: any) => ({
     py: 1,
     px: 1.5,
     fontSize: 13,
+    minWidth: 0,
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
   },
 });
 
@@ -87,47 +101,12 @@ export const allFiltersBtn = (theme: any) => ({
   },
 });
 
-export const quickFiltersRow = {
-  display: "flex",
-  alignItems: "center",
-  flexWrap: "wrap",
-  gap: 1.2,
-  mt: 1.5,
-  pt: 1.5,
-  borderTop: (theme: any) => `1px dashed ${theme.palette.border.main}`,
-};
-
-export const quickFilterChip = (theme: any, isActive: boolean) => ({
-  display: "inline-flex",
-  alignItems: "center",
-  gap: 0.6,
-  px: 1.5,
-  py: 0.6,
-  borderRadius: "999px",
-  border: `1px solid ${
-    isActive ? theme.palette.primary.main : theme.palette.border.main
-  }`,
-  bgcolor: isActive ? theme.palette.primary.main100 : theme.palette.white.main,
-  color: isActive
-    ? theme.palette.primary.main
-    : theme.palette.appText.secondary,
-  fontSize: 12,
-  fontWeight: 500,
-  cursor: "pointer",
-  userSelect: "none" as const,
-  transition: "all 0.15s ease",
-  "&:hover": {
-    borderColor: theme.palette.primary.main,
-    bgcolor: theme.palette.primary.main100,
-  },
-});
-
 export const clearAllBtn = (theme: any) => ({
   color: theme.palette.primary.main,
   fontSize: 12.5,
   fontWeight: 600,
   cursor: "pointer",
-  ml: "auto",
+  justifySelf: "end",
   userSelect: "none" as const,
   "&:hover": {
     textDecoration: "underline",

@@ -1,4 +1,5 @@
 import { type SxProps, type Theme } from "@mui/material";
+import type { CSSProperties } from "react";
 
 export const flexColumn = {
   display: "flex",
@@ -354,7 +355,7 @@ export const linearProgressSx = (theme: any) => ({
   },
 });
 
-export const textAreaStyle = () => ({
+export const textAreaStyle: CSSProperties = {
   display: "block",
   position: "static",
   boxSizing: "border-box",
@@ -368,4 +369,4 @@ export const textAreaStyle = () => ({
   resize: "vertical",
   outline: "none",
   backgroundColor: "transparent",
-});
+};
