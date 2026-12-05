@@ -12,6 +12,7 @@ export interface NotesFolder {
   _id: string;
   userId: string;
   name: string;
+  parentFolderId: string | null;
   isFavorite: boolean;
   itemCount?: number | undefined;
   createdAt: string;
@@ -110,6 +111,7 @@ export interface GetItemsParams {
 
 export interface CreateFolderPayload {
   name: string;
+  parentFolderId?: string | null | undefined;
 }
 
 export interface UpdateFolderPayload {
@@ -136,6 +138,7 @@ export interface CreateItemModalProps {
 export interface CreateFolderModalProps {
   open: boolean;
   onClose: () => void;
+  parentFolderId?: string | null | undefined;
 }
 
 export interface EditFolderModalProps {
@@ -193,6 +196,8 @@ export interface FilterBarProps {
 
 export interface MyFilesSectionProps {
   folders: NotesFolder[];
+  allFolders: NotesFolder[];
+  showSubfolders: boolean;
   isFoldersLoading: boolean;
   selectedFolder: NotesFolder | null;
   folderItems: NotesItem[];
@@ -201,7 +206,7 @@ export interface MyFilesSectionProps {
   isLoadingMoreFolderItems: boolean;
   onLoadMoreFolderItems: () => void;
   onOpenCreateFolder: () => void;
-  onSelectFolder: (f: NotesFolder) => void;
+  onSelectFolder: (f: NotesFolder | null) => void;
   onToggleFavorite: (id: string, isFav: boolean) => void;
   onEditFolder: (folder: NotesFolder) => void;
   onDeleteFolder: (id: string) => void;

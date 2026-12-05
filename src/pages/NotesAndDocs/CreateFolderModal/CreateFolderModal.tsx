@@ -7,16 +7,24 @@ import type { CreateFolderModalProps } from "../notesDocs.types";
 import ReusableModal from "@/components/ModalBox/ModalBox";
 import { useCreateFolderMutation } from "@/services/notesDocsApi";
 
-const CreateFolderModal = ({ open, onClose }: CreateFolderModalProps) => {
+const CreateFolderModal = ({
+  open,
+  onClose,
+  parentFolderId = null,
+}: CreateFolderModalProps) => {
   const [name, setName] = useState("");
   const [createFolder, { isLoading }] = useCreateFolderMutation();
+
+  const handleClose = () => {
+    setName("");
+    onClose();
+  };
 
   const handleCreate = async () => {
     if (!name.trim()) return;
     try {
-      await createFolder({ name: name.trim() }).unwrap();
-      setName("");
-      onClose();
+      await createFolder({ name: name.trim(), parentFolderId }).unwrap();
+      handleClose();
     } catch (err) {
       console.error("Create folder failed", err);
     }
@@ -25,11 +33,11 @@ const CreateFolderModal = ({ open, onClose }: CreateFolderModalProps) => {
   return (
     <ReusableModal
       open={open}
-      onClose={onClose}
+      onClose={handleClose}
       heading={<Typography variant="h6-bold">Create New Folder</Typography>}
       actions={
         <>
-          <Button variant="outlined" onClick={onClose}>
+          <Button variant="outlined" onClick={handleClose}>
             Cancel
           </Button>
           <Button
