@@ -24,8 +24,8 @@ export const styles = create({
   mainGrid: {
     display: "grid",
     gap: 2.5,
-    mt:2,
-    gridTemplateColumns: { xs: "1fr", lg: "minmax(0,1fr) 380px" },
+    mt: 2,
+    gridTemplateColumns: { xs: "1fr", lg: "minmax(0,1fr) 300px" },
   },
 
   column: { display: "grid", gap: 2.5, alignContent: "start", minWidth: 0 },
