@@ -279,6 +279,15 @@ const Theme = createTheme({
           borderRadius: "8px",
           textTransform: "none",
           fontWeight: 500,
+          "& .MuiTypography-root": {
+            color: "inherit",
+          },
+          "&.MuiButton-contained": {
+            color: `${colors.white.main} !important`,
+            "& .MuiTypography-root": {
+              color: "inherit !important",
+            },
+          },
         },
       },
       variants: [

@@ -8,11 +8,11 @@ import { authApi } from "@/services/authApi";
 import { contestApi } from "@/services/contestsApi";
 import { dsaApi } from "@/services/dsaApi";
 import { jobTrackerApi } from "@/services/jobTrackerApi";
+import { notesDocsApi } from "@/services/notesDocsApi";
 import { profileApi } from "@/services/profileApi";
 import { randomPracticeApi } from "@/services/randomPracticeApi";
 import { roadmapApi } from "@/services/roadmapApi";
 import { studyPlannerApi } from "@/services/studyPlannerApi";
-import { notesDocsApi } from "@/services/notesDocsApi";
 
 export const store = configureStore({
   reducer: {
