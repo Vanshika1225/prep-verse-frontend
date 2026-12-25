@@ -1,5 +1,6 @@
 // import ArticleRoundedIcon from "@mui/icons-material/ArticleRounded";
 // import BarChartRoundedIcon from "@mui/icons-material/BarChartRounded";
+import ArticleOutlinedIcon from "@mui/icons-material/ArticleOutlined";
 import CalendarMonthRoundedIcon from "@mui/icons-material/CalendarMonthRounded";
 import ChevronLeftRoundedIcon from "@mui/icons-material/ChevronLeftRounded";
 import CodeRoundedIcon from "@mui/icons-material/CodeRounded";
@@ -104,11 +105,11 @@ const menuItems = [
   //   icon: <BarChartRoundedIcon />,
   //   path: "/analytics",
   // },
-  // {
-  //   text: "Resume Builder",
-  //   icon: <ArticleRoundedIcon />,
-  //   path: "/resume-builder",
-  // },
+    {
+    text: "Resume Builder",
+    icon: <ArticleOutlinedIcon />,
+    path: "/resume-builder",
+  },
 ];
 
 const Sidebar = () => {

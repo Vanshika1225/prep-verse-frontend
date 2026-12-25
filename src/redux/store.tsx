@@ -11,6 +11,7 @@ import { jobTrackerApi } from "@/services/jobTrackerApi";
 import { notesDocsApi } from "@/services/notesDocsApi";
 import { profileApi } from "@/services/profileApi";
 import { randomPracticeApi } from "@/services/randomPracticeApi";
+import { resumeBuilderApi } from "@/services/resumeBuilderApi";
 import { roadmapApi } from "@/services/roadmapApi";
 import { studyPlannerApi } from "@/services/studyPlannerApi";
 
@@ -25,6 +26,7 @@ export const store = configureStore({
     [contestApi.reducerPath]: contestApi.reducer,
     [studyPlannerApi.reducerPath]: studyPlannerApi.reducer,
     [roadmapApi.reducerPath]: roadmapApi.reducer,
+    [resumeBuilderApi.reducerPath]: resumeBuilderApi.reducer,
     [jobOpeningsApi.reducerPath]: jobOpeningsApi.reducer,
     [jobTrackerApi.reducerPath]: jobTrackerApi.reducer,
     [dashboardApi.reducerPath]: dashboardApi.reducer,
@@ -39,6 +41,7 @@ export const store = configureStore({
       contestApi.middleware,
       studyPlannerApi.middleware,
       roadmapApi.middleware,
+      resumeBuilderApi.middleware,
       jobOpeningsApi.middleware,
       jobTrackerApi.middleware,
       dashboardApi.middleware,
