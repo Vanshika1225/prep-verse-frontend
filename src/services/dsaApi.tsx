@@ -8,8 +8,8 @@ import {
 
 import type { Problem } from "@/pages/DSAPractice/ProblemList/types";
 import { logout as logoutAction } from "@/redux/slices/authSlice";
-import { getAccessToken, setAccessToken, clearAuth } from "@/utils/authMethods";
 import { dashboardApi } from "@/services/DashboardApi";
+import { getAccessToken, setAccessToken, clearAuth } from "@/utils/authMethods";
 import {
   onMutationStartedDefault,
   onQueryStartedDefault,
@@ -182,7 +182,9 @@ export const dsaApi = createApi({
       onQueryStarted: async (arg, lifecycleApi) => {
         await onMutationStartedDefault(arg, lifecycleApi);
         await lifecycleApi.queryFulfilled;
-        lifecycleApi.dispatch(dashboardApi.util.invalidateTags(["Streak"]));
+        lifecycleApi.dispatch(
+          dashboardApi.util.invalidateTags(["Streak", "DisciplineScore"]),
+        );
       },
     }),
 

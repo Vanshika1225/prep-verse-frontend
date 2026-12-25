@@ -70,7 +70,7 @@ const baseQueryWithReauth: BaseQueryFn<
 export const dashboardApi = createApi({
   reducerPath: "dashboardApi",
   baseQuery: baseQueryWithReauth,
-  tagTypes: ["Streak"],
+  tagTypes: ["Streak", "DisciplineScore"],
 
   endpoints: (builder) => ({
     getDashboardSummary: builder.query<ApiResponse<DashboardSummary>, void>({
@@ -80,6 +80,7 @@ export const dashboardApi = createApi({
 
     getDisciplineScore: builder.query<ApiResponse<DisciplineScore>, void>({
       query: () => ({ url: "/api/dashboard/discipline-score", method: "GET" }),
+      providesTags: ["DisciplineScore"],
       onQueryStarted: onQueryStartedDefault,
     }),
 
